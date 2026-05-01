@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-
 # ai_projects
 
 # Exploring ai end to end solutions
@@ -96,5 +94,3 @@ python run.py \
 # To start the vLLM server
 python vllm_server.py $MODEL_NAME
 ```
-
-> > > > > > > 464a903 (feat: local M4 optimized TableRAG with sample dataset)
