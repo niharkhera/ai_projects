@@ -1,0 +1,40 @@
+{
+    "id": "toy_test-0",
+    "sc_id": 0,
+    "table_caption": "employee directory",
+    "query": "What is the name of the employee who earns 90000?",
+    "cell_retrieval_result": "Cell Retrieval Queries: employee, name, earns\nCell Retrieval Results:\n{\"column_name\": \"Emp_ID\", \"dtype\": \"int64\", \"min\": 1, \"max\": 3}\n{\"column_name\": \"Dept_ID\", \"cell_value\": \"D1\"}\n{\"column_name\": \"Name\", \"cell_value\": \"Bob\"}\n{\"column_name\": \"Name\", \"cell_value\": \"Alice\"}\n{\"column_name\": \"Salary\", \"dtype\": \"int64\", \"min\": 70000, \"max\": 90000}\n{\"column_name\": \"Dept_ID\", \"cell_value\": \"D2\"}\n{\"column_name\": \"Name\", \"cell_value\": \"Charlie\"}",
+    "schema_retrieval_result": "Schema Retrieval Queries: employee_name, salary\nSchema Retrieval Results:\n{\"column_name\": \"Salary\", \"dtype\": \"int64\", \"min\": 70000, \"max\": 90000}\n{\"column_name\": \"Emp_ID\", \"dtype\": \"int64\", \"min\": 1, \"max\": 3}\n{\"column_name\": \"Dept_ID\", \"dtype\": \"object\", \"cell_examples\": ['D1', 'D2']}\n{\"column_name\": \"Name\", \"dtype\": \"object\", \"cell_examples\": ['Alice', 'Bob', 'Charlie']}",
+    "solution": "Thought: Thought: Since I'm looking for an employee who earns 90000, I need to find the row where the salary is equal to 90000.\n\nAction: df.loc[df['Salary'] == 90000, 'Name']\nObservation: \n1    Bob\nName: Name, dtype: object\nThought: Thought: Now that I have found the row with a salary of 90000, I just need to access the name column.\n\nAction: df.loc[df['Salary'] == 90000, 'Name'].values[0]\nObservation: Bob\nThought: Final Answer: Bob",
+    "answer": "Bob",
+    "label": "Bob",
+    "n_iter": 3,
+    "init_prompt_token_count": 584,
+    "total_token_count": 2270,
+    "column_queries": [
+        "employee_name",
+        "salary"
+    ],
+    "cell_queries": [
+        "employee",
+        "name",
+        "earns"
+    ],
+    "retrieved_columns": [
+        "{\"column_name\": \"Salary\", \"dtype\": \"int64\", \"min\": 70000, \"max\": 90000}",
+        "{\"column_name\": \"Emp_ID\", \"dtype\": \"int64\", \"min\": 1, \"max\": 3}",
+        "{\"column_name\": \"Dept_ID\", \"dtype\": \"object\", \"cell_examples\": ['D1', 'D2']}",
+        "{\"column_name\": \"Name\", \"dtype\": \"object\", \"cell_examples\": ['Alice', 'Bob', 'Charlie']}"
+    ],
+    "retrieved_cells": [
+        "{\"column_name\": \"Emp_ID\", \"dtype\": \"int64\", \"min\": 1, \"max\": 3}",
+        "{\"column_name\": \"Dept_ID\", \"cell_value\": \"D1\"}",
+        "{\"column_name\": \"Name\", \"cell_value\": \"Bob\"}",
+        "{\"column_name\": \"Name\", \"cell_value\": \"Alice\"}",
+        "{\"column_name\": \"Salary\", \"dtype\": \"int64\", \"min\": 70000, \"max\": 90000}",
+        "{\"column_name\": \"Dept_ID\", \"cell_value\": \"D2\"}",
+        "{\"column_name\": \"Name\", \"cell_value\": \"Charlie\"}"
+    ],
+    "n_rows": 3,
+    "n_cols": 4
+}

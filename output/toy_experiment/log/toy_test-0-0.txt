@@ -1,0 +1,55 @@
+
+You are working with a pandas dataframe regarding employee directory in Python. The name of the dataframe is `df`. Your task is to use `python_repl_ast` to answer the question: What is the name of the employee who earns 90000?
+
+Tool description:
+- `python_repl_ast`: A Python interactive shell. Use this to execute python commands. Input should be a valid single line python command.
+
+Since you cannot view the table directly, here are some schemas and cell values retrieved from the table.
+
+Schema Retrieval Queries: employee_name, salary
+Schema Retrieval Results:
+{"column_name": "Salary", "dtype": "int64", "min": 70000, "max": 90000}
+{"column_name": "Emp_ID", "dtype": "int64", "min": 1, "max": 3}
+{"column_name": "Dept_ID", "dtype": "object", "cell_examples": ['D1', 'D2']}
+{"column_name": "Name", "dtype": "object", "cell_examples": ['Alice', 'Bob', 'Charlie']}
+
+Cell Retrieval Queries: employee, name, earns
+Cell Retrieval Results:
+{"column_name": "Emp_ID", "dtype": "int64", "min": 1, "max": 3}
+{"column_name": "Dept_ID", "cell_value": "D1"}
+{"column_name": "Name", "cell_value": "Bob"}
+{"column_name": "Name", "cell_value": "Alice"}
+{"column_name": "Salary", "dtype": "int64", "min": 70000, "max": 90000}
+{"column_name": "Dept_ID", "cell_value": "D2"}
+{"column_name": "Name", "cell_value": "Charlie"}
+
+Strictly follow the given format to respond:
+Thought: you should always think about what to do
+Action: the single line Python command to execute
+Observation: the result of the action
+... (this Thought/Action/Observation can repeat N times)
+Thought: before giving the final answer, you should think about the observations
+Final Answer: the final answer to the original input question (Answer1, Answer2, ...)
+
+Notes:
+- Do not use markdown or any other formatting in your responses.
+- Ensure the last line is only "Final Answer: Answer1, Answer2, ..." form, no other form.
+- Directly output the Final Answer rather than outputting by Python.
+- Ensure to have a concluding thought that verifies the table, observations and the question before giving the final answer.
+
+Now, given a table regarding employee directory, please use `python_repl_ast` with the column names and cell values above to answer the question: What is the name of the employee who earns 90000?
+
+========================
+Begin!!
+========================
+Thought: Thought: Since I'm looking for an employee who earns 90000, I need to find the row where the salary is equal to 90000.
+
+Action: df.loc[df['Salary'] == 90000, 'Name']
+Observation: 
+1    Bob
+Name: Name, dtype: object
+Thought: Thought: Now that I have found the row with a salary of 90000, I just need to access the name column.
+
+Action: df.loc[df['Salary'] == 90000, 'Name'].values[0]
+Observation: Bob
+Thought: Final Answer: Bob

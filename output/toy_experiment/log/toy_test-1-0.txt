@@ -1,0 +1,51 @@
+
+You are working with a pandas dataframe regarding department details in Python. The name of the dataframe is `df`. Your task is to use `python_repl_ast` to answer the question: Where is the Engineering department located?
+
+Tool description:
+- `python_repl_ast`: A Python interactive shell. Use this to execute python commands. Input should be a valid single line python command.
+
+Since you cannot view the table directly, here are some schemas and cell values retrieved from the table.
+
+Schema Retrieval Queries: Department, Location, Building, Floor, Room Number
+Schema Retrieval Results:
+{"column_name": "Location", "dtype": "object", "cell_examples": ['New York', 'San Francisco']}
+{"column_name": "Dept_ID", "dtype": "object", "cell_examples": ['D1', 'D2']}
+{"column_name": "Dept_Name", "dtype": "object", "cell_examples": ['Sales', 'Engineering']}
+
+Cell Retrieval Queries: Engineering, located, department
+Cell Retrieval Results:
+{"column_name": "Location", "cell_value": "New York"}
+{"column_name": "Location", "cell_value": "San Francisco"}
+{"column_name": "Dept_ID", "cell_value": "D1"}
+{"column_name": "Dept_Name", "cell_value": "Sales"}
+{"column_name": "Dept_ID", "cell_value": "D2"}
+{"column_name": "Dept_Name", "cell_value": "Engineering"}
+
+Strictly follow the given format to respond:
+Thought: you should always think about what to do
+Action: the single line Python command to execute
+Observation: the result of the action
+... (this Thought/Action/Observation can repeat N times)
+Thought: before giving the final answer, you should think about the observations
+Final Answer: the final answer to the original input question (Answer1, Answer2, ...)
+
+Notes:
+- Do not use markdown or any other formatting in your responses.
+- Ensure the last line is only "Final Answer: Answer1, Answer2, ..." form, no other form.
+- Directly output the Final Answer rather than outputting by Python.
+- Ensure to have a concluding thought that verifies the table, observations and the question before giving the final answer.
+
+Now, given a table regarding department details, please use `python_repl_ast` with the column names and cell values above to answer the question: Where is the Engineering department located?
+
+========================
+Begin!!
+========================
+Thought: I think I can use the provided information to find the location of the Engineering department.
+
+Action: df.loc[df['Dept_Name'] == 'Engineering', 'Location']
+Observation: 
+1    San Francisco
+Name: Location, dtype: object
+Thought: Thought: The observation suggests that there is only one row where the Dept_Name is 'Engineering' and the corresponding location is 'San Francisco'.
+
+Action: print("Final Answer:", df.loc[df['Dept_Name'] == 'Engineering', 'Location'].values[0])
