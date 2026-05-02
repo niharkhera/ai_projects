@@ -1,0 +1,85 @@
+### ===========>>> LATEST RUN : WORKING <<< =========== ###
+
+python build_db.py --dataset_path data/arcade/toy_test.jsonl --embed_model_name all-MiniLM-L6-v2
+
+python run.py \
+  --dataset_path data/arcade/toy_test.jsonl \
+  --agent_type TableRAG \
+  --model_name ollama/llama3 \
+  --embed_model_name all-MiniLM-L6-v2 \
+  --log_dir output/toy_experiment \
+  --verbose True
+
+
+### ===========>>> CLONING THE REPO <<< =========== ###
+# Create the target base directory
+mkdir -p /Users/nihar/Downloads/ResearchThesis/v3_exp
+cd /Users/nihar/Downloads/ResearchThesis/v3_exp
+
+# Clone the repository sparsely with no blobs (fastest method)
+git clone --depth 1 --filter=blob:none --sparse https://github.com/google-research/google-research.git
+
+# Enter the repo and set the sparse checkout to only the table_rag folder
+cd google-research
+git sparse-checkout set table_rag
+
+# Move the folder to your target location and clean up the git wrapper
+mv table_rag ../table_rag
+cd ../table_rag
+rm -rf ../google-research
+
+# Verify you are in the correct spot
+pwd
+
+
+# Initialize a clean environment
+conda create -n tablerag_env python=3.10 -y
+conda activate tablerag_env
+
+# Install core data science and vector DB packages via conda-forge for native arm64 support
+conda install -c conda-forge faiss-cpu pandas numpy tqdm fire -y
+
+# Install PyTorch optimized for Apple Metal Performance Shaders (MPS)
+# We will need this for the local embedding models in Phase 2
+conda install -c pytorch pytorch torchvision torchaudio -y
+
+# Install LangChain, web, and formatting utilities via pip
+pip install langchain langchain-community sentence-transformers tiktoken tenacity tabulate
+
+
+
+
+
+### ===========>>> OLD RUN : NOT WORKING <<< =========== ###
+
+chmod +x run_baseline_demo.sh
+
+# Build databases for each table with a specific cell encoding budget (skip if using downloaded pre-built databases):
+python build_db.py --dataset_path data/arcade/test.jsonl --max_encode_cell 10000
+python build_db.py --dataset_path data/arcade/toy_test.jsonl --embed_model_name all-MiniLM-L6-v2
+
+# Execute the first 5 cases with verbose output:
+# For ReadTable agent
+!!!!!python run.py --stop_at 5 --verbose
+
+# For TableRAG agent
+!!!!!!python run.py --agent_type TableRAG --stop_at 5 --verbose
+
+#Run and evaluate TableRAG on the ArcadeQA dataset:
+python run.py \
+--dataset_path data/arcade/test.jsonl \
+--model_name gpt-3.5-turbo-0125 \
+--agent_type TableRAG \
+--log_dir 'output/arcade_gpt3.5_tablerag' \
+--top_k 5 \
+--sc 10 \
+--max_encode_cell 100 \
+--n_worker 16
+
+#Run vLLM Server (for models not hosted by OpenAI or VertexAI)
+# To start the vLLM server
+python vllm_server.py $MODEL_NAME
+
+
+
+

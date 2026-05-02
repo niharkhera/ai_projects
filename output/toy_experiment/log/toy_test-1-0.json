@@ -1,0 +1,41 @@
+{
+    "id": "toy_test-1",
+    "sc_id": 0,
+    "table_caption": "department details",
+    "query": "Where is the Engineering department located?",
+    "cell_retrieval_result": "Cell Retrieval Queries: Engineering, located, department\nCell Retrieval Results:\n{\"column_name\": \"Location\", \"cell_value\": \"New York\"}\n{\"column_name\": \"Location\", \"cell_value\": \"San Francisco\"}\n{\"column_name\": \"Dept_ID\", \"cell_value\": \"D1\"}\n{\"column_name\": \"Dept_Name\", \"cell_value\": \"Sales\"}\n{\"column_name\": \"Dept_ID\", \"cell_value\": \"D2\"}\n{\"column_name\": \"Dept_Name\", \"cell_value\": \"Engineering\"}",
+    "schema_retrieval_result": "Schema Retrieval Queries: Department, Location, Building, Floor, Room Number\nSchema Retrieval Results:\n{\"column_name\": \"Location\", \"dtype\": \"object\", \"cell_examples\": ['New York', 'San Francisco']}\n{\"column_name\": \"Dept_ID\", \"dtype\": \"object\", \"cell_examples\": ['D1', 'D2']}\n{\"column_name\": \"Dept_Name\", \"dtype\": \"object\", \"cell_examples\": ['Sales', 'Engineering']}",
+    "solution": "Thought: I think I can use the provided information to find the location of the Engineering department.\n\nAction: df.loc[df['Dept_Name'] == 'Engineering', 'Location']\nObservation: \n1    San Francisco\nName: Location, dtype: object\nThought: Thought: The observation suggests that there is only one row where the Dept_Name is 'Engineering' and the corresponding location is 'San Francisco'.\n\nAction: print(\"Final Answer:\", df.loc[df['Dept_Name'] == 'Engineering', 'Location'].values[0])",
+    "answer": "\", df.loc[df['Dept_Name'] == 'Engineering', 'Location'].values[0])",
+    "label": "San Francisco",
+    "n_iter": 2,
+    "init_prompt_token_count": 509,
+    "total_token_count": 1397,
+    "column_queries": [
+        "Department",
+        "Location",
+        "Building",
+        "Floor",
+        "Room Number"
+    ],
+    "cell_queries": [
+        "Engineering",
+        "located",
+        "department"
+    ],
+    "retrieved_columns": [
+        "{\"column_name\": \"Location\", \"dtype\": \"object\", \"cell_examples\": ['New York', 'San Francisco']}",
+        "{\"column_name\": \"Dept_ID\", \"dtype\": \"object\", \"cell_examples\": ['D1', 'D2']}",
+        "{\"column_name\": \"Dept_Name\", \"dtype\": \"object\", \"cell_examples\": ['Sales', 'Engineering']}"
+    ],
+    "retrieved_cells": [
+        "{\"column_name\": \"Location\", \"cell_value\": \"New York\"}",
+        "{\"column_name\": \"Location\", \"cell_value\": \"San Francisco\"}",
+        "{\"column_name\": \"Dept_ID\", \"cell_value\": \"D1\"}",
+        "{\"column_name\": \"Dept_Name\", \"cell_value\": \"Sales\"}",
+        "{\"column_name\": \"Dept_ID\", \"cell_value\": \"D2\"}",
+        "{\"column_name\": \"Dept_Name\", \"cell_value\": \"Engineering\"}"
+    ],
+    "n_rows": 2,
+    "n_cols": 3
+}

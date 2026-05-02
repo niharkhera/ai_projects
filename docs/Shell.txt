@@ -1,0 +1,31 @@
+# 1. Navigate to your target directory
+mkdir -p /Users/nihar/Downloads/ResearchThesis/v3_exp/table_rag_project
+cd /Users/nihar/Downloads/ResearchThesis/v3_exp/table_rag_project
+
+# 2. Initialize an empty git repo and set the remote
+git init
+git remote add origin -f https://github.com/google-research/google-research.git
+
+# 3. Enable sparse-checkout and specify the folder we want
+git sparse-checkout init --cone
+git sparse-checkout set table_rag
+
+# 4. Pull the specific folder from the master branch
+git pull origin master
+
+# 5. Move the files from the nested folder up to your project root and clean up
+mv table_rag/* .
+rm -rf table_rag
+rm -rf .git
+
+##BUILDING DATABASE
+python build_db.py --dataset_path data/arcade/toy_test.jsonl --embed_model_name all-MiniLM-L6-v2
+
+### RUN OPEN SOURCE TABLERAG
+python run.py \
+  --dataset_path data/arcade/toy_test.jsonl \
+  --agent_type TableRAG \
+  --model_name ollama/llama3 \
+  --embed_model_name all-MiniLM-L6-v2 \
+  --log_dir output/toy_experiment \
+  --verbose True

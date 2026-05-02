@@ -1,0 +1,130 @@
+graph TD
+    A[run.py] -->|Loads Question & Table| B(TableRAGAgent.run)
+    B --> C[init_retriever]
+    C -->|Build/Load FAISS Indexes| D[(retriever.py)]
+    B --> E[LLM: Generate Schema & Cell Search Queries]
+    E --> F[LangChain FAISS Retrieval]
+    F --> D
+    D -->|Returns Columns, Dtypes, Min/Max, Categories| G[Construct Final ReAct Prompt]
+    G --> H((solver_loop))
+    H --> I[LLM: Thinks & Generates Python Code]
+    I --> J[execute.py: python_repl_ast]
+    J -->|Output / Error Observation| H
+    H -->|Loops until 'Final Answer'| K[Save Result to JSON]
+
+
+
+
+    graph TB
+    subgraph Data Ingestion
+        A[Raw Data .jsonl] -->|load_data.py| B(build_db.py)
+        B -->|Chunks & Parses| C[Corpus Builder]
+        C -->|embeds| D[HuggingFaceEmbeddings<br/><i>Apple MPS / all-MiniLM</i>]
+        D -->|stores| E[(FAISS Vector DB<br/><i>Local Storage</i>)]
+        C -->|stores| F[(BM25 Sparse DB<br/><i>Local Storage</i>)]
+    end
+
+    subgraph Agent Orchestration
+        G[User CLI / run.py] --> H[TableRAGAgent]
+        H <-->|Init & Query| I[Retriever Engine]
+        I <-->|Search| E
+        I <-->|Search| F
+    end
+
+    subgraph Local Inference Engine
+        H <-->|Prompt + Context| J[model.py Wrapper]
+        J <-->|OpenAI API Format| K[Ollama Server<br/><i>localhost:11434</i>]
+        K <-->|Generates| L((Llama 3 8B<br/><i>Metal GPU</i>))
+    end
+
+    subgraph Execution Sandbox
+        H <-->|Generated Python Code| M[utils.execute.py<br/><i>AST REPL</i>]
+        M <-->|Manipulates| N[Pandas DataFrame<br/><i>In-Memory</i>]
+    end
+
+
+
+
+
+sequenceDiagram
+    participant Main as run.py
+    participant Agent as TableRAGAgent
+    participant LLM as model.py (LLM)
+    participant DB as retriever.py (FAISS)
+    participant REPL as execute.py (Sandbox)
+
+    Main->>Agent: Send (Table Data + Question)
+    
+    rect rgb(40, 40, 40)
+    Note over Agent, DB: 1. Preparation Phase
+    Agent->>DB: init_retriever(df)
+    DB->>DB: Build & embed Schema/Cell FAISS index
+    end
+
+    rect rgb(40, 40, 60)
+    Note over Agent, DB: 2. RAG Phase (Keyword Search)
+    Agent->>LLM: "Given this question, what columns/cells should I search for?"
+    LLM-->>Agent: JSON list of keywords (e.g., ["Revenue", "2023"])
+    Agent->>DB: retrieve_schema() & retrieve_cell()
+    DB-->>Agent: Column Dtypes, Min/Max, exact Cell matches
+    end
+
+    rect rgb(60, 40, 40)
+    Note over Agent, REPL: 3. ReAct Loop Phase
+    Agent->>Agent: Construct `solve_table_prompt` with retrieved context
+    loop Up to max_depth
+        Agent->>LLM: Prompt + Previous Thoughts/Observations
+        LLM-->>Agent: Thought + Action (Python Code)
+        Agent->>REPL: python_repl_ast(code, df)
+        REPL-->>Agent: Observation (Code Output or Error)
+    end
+    Agent-->>Main: Final Answer String
+    end
+
+
+sequenceDiagram
+    autonumber
+    participant User as run.py
+    participant Agent as TableRAGAgent
+    participant Ret as Retriever
+    participant HF as HuggingFace (MPS)
+    participant FAISS as FAISS DB
+    participant Model as model.py (Ollama)
+    participant REPL as execute.py (Pandas)
+
+    User->>Agent: run(data={"query": "Total salary?", "table": ...})
+    
+    rect rgb(40, 40, 40)
+        Note right of Agent: Phase 1: Context Retrieval (RAG)
+        Agent->>Ret: init_retriever(df)
+        Agent->>Model: Prompt: Extract Schema Keywords for "Total salary?"
+        Model-->>Agent: JSON: ["Salary"]
+        Agent->>Ret: retrieve_schema("Salary")
+        Ret->>HF: embed("Salary")
+        HF-->>Ret: Vector embedding
+        Ret->>FAISS: similarity_search(vector)
+        FAISS-->>Ret: Document(metadata={dtype: int, min: 70000, max: 90000})
+        Ret-->>Agent: schema_retrieval_result
+    end
+
+    rect rgb(30, 50, 60)
+        Note right of Agent: Phase 2: The ReAct Loop (Max 5 Depth)
+        Agent->>Model: Prompt: Solve table using schema_result.
+        loop Thought/Action Cycle
+            Model-->>Agent: Thought: I need to sum the Salary column.<br/>Action: df['Salary'].sum()
+            
+            Agent->>REPL: python_repl_ast("df['Salary'].sum()", df)
+            
+            alt Code is Valid
+                REPL->>REPL: Pandas execution
+                REPL-->>Agent: Observation: 232000
+            else Code throws Exception (e.g., KeyError)
+                REPL-->>Agent: Observation: KeyError: 'salary' (case sensitive)
+            end
+            
+            Agent->>Model: Append Observation. Prompt again.
+            Model-->>Agent: Thought: I have the answer.<br/>Final Answer: 232000
+        end
+    end
+    
+    Agent->>User: Return dict {answer: "232000", total_tokens: ...}

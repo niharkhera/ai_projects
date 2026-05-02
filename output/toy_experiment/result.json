@@ -1,0 +1,16 @@
+{
+    "n_iter": 2.5,
+    "init_prompt_token_count": 546.5,
+    "total_token_count": 1833.5,
+    "accuracy": 0.5,
+    "model_name": "ollama/llama3",
+    "retrieve_mode": "embed",
+    "embed_model_name": "all-MiniLM-L6-v2",
+    "task": "arcade",
+    "agent_type": "TableRAG",
+    "top_k": 5,
+    "max_encode_cell": 10000,
+    "sr": 0,
+    "sc": 1,
+    "data": "toy_test"
+}
